@@ -1,5 +1,6 @@
 'use client';
 
+import { BureauBadge } from '@/components/ui/badge';
 import { useState } from 'react';
 import Image from 'next/image';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
@@ -56,7 +57,7 @@ export default function AnnoncesPage() {
               <div className="flex items-center gap-3">
                 <Avatar firstName={a.publishedBy.firstName} lastName={a.publishedBy.lastName} avatarUrl={a.publishedBy.avatarUrl} size="sm" />
                 <div>
-                  <p className="text-sm font-semibold text-ink-900">{a.publishedBy.firstName} {a.publishedBy.lastName}</p>
+                  <p className="text-sm font-semibold text-ink-900">{a.publishedBy.firstName} {a.publishedBy.lastName}<BureauBadge post={a.publishedBy.bureauPost} /></p>
                   <p className="text-xs text-ink-500">{timeAgo(a.publishedAt)}</p>
                 </div>
               </div>

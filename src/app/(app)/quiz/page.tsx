@@ -8,7 +8,7 @@ import { useMe, hasRole } from '@/hooks/use-me';
 import { PageHeader } from '@/components/ui/page-header';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Spinner } from '@/components/ui/spinner';
-import { Badge } from '@/components/ui/badge';
+import { Badge, BureauBadge } from '@/components/ui/badge';
 import { Avatar } from '@/components/ui/avatar';
 import { ArrowRightIcon, BrainIcon, ChevronRightIcon, PlusIcon } from '@/components/ui/icons';
 import { CreateQuizModal } from '@/components/quiz/create-quiz-modal';
@@ -175,7 +175,7 @@ function RewardsPanel() {
           {data?.winners.map((w) => (
             <li key={w.memberId} className="flex items-center gap-2 text-sm">
               <Avatar firstName={w.member.firstName} lastName={w.member.lastName} avatarUrl={w.member.avatarUrl} size="sm" />
-              <span className="min-w-0 flex-1 truncate font-medium text-ink-900">{w.member.firstName} {w.member.lastName}</span>
+              <span className="min-w-0 flex-1 truncate font-medium text-ink-900">{w.member.firstName} {w.member.lastName}<BureauBadge post={w.member.bureauPost} /></span>
               <ScoreBadge score={w.score} total={w.total} />
             </li>
           ))}

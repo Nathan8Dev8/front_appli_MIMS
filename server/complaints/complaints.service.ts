@@ -18,7 +18,7 @@ const canHandle = (roles: string[], category: ComplaintCategory) => handlerRoles
 export const isHandler = (roles: string[]) => roles.includes(RoleCode.PASTEUR_ENCADREUR) || roles.includes(RoleCode.PRESIDENT_ADMIN);
 
 const CLOSED: ComplaintStatus[] = ['RESOLUE', 'CLASSEE'];
-const PERSON = { select: { id: true, firstName: true, lastName: true, avatarUrl: true, roles: { where: { actif: true }, select: { role: { select: { code: true } } } } } };
+const PERSON = { select: { id: true, firstName: true, lastName: true, avatarUrl: true, bureauPost: true, roles: { where: { actif: true }, select: { role: { select: { code: true } } } } } };
 const KIND_LABEL: Record<ComplaintKind, string> = { PLAINTE: 'Plainte', SUGGESTION: 'Suggestion' };
 const STATUS_LABEL: Record<ComplaintStatus, string> = { RECUE: 'reçue', EN_COURS: 'en cours de traitement', RESOLUE: 'résolue', CLASSEE: 'classée' };
 const WEEK_MS = 7 * 24 * 3600 * 1000;

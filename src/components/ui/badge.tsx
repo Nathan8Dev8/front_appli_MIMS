@@ -61,3 +61,13 @@ export function DocumentStatusBadge({ status }: { status: string }) {
   const s = DOCUMENT_STATUS[status] ?? { label: status, variant: 'neutral' as const };
   return <Badge variant={s.variant}>{s.label}</Badge>;
 }
+
+/** Petit badge bleu « membre du bureau » avec son poste, à côté du nom. */
+export function BureauBadge({ post, className = '' }: { post?: string | null; className?: string }) {
+  if (!post) return null;
+  return (
+    <span className={`ml-1.5 inline-flex items-center rounded-full bg-mims-700 px-2 py-0.5 align-middle text-[10px] font-semibold leading-tight text-white ${className}`} title="Membre du bureau">
+      {post}
+    </span>
+  );
+}

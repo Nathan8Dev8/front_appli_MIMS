@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { api, ApiError } from '@/lib/api-client';
 import { useMe, hasRole } from '@/hooks/use-me';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Badge, BureauBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { FullPageSpinner, Spinner } from '@/components/ui/spinner';
 import { BrainIcon, CheckIcon, ChevronLeftIcon, XIcon } from '@/components/ui/icons';
@@ -257,7 +257,7 @@ function ManagerResults({ quiz }: { quiz: QuizDetail }) {
                 <button className="flex w-full items-center gap-3 rounded-xl p-2 text-left hover:bg-mist-200" onClick={() => setOpenId(open ? null : a.id)} aria-expanded={open}>
                   <Avatar firstName={a.member.firstName} lastName={a.member.lastName} avatarUrl={a.member.avatarUrl} size="sm" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium text-ink-900">{a.member.firstName} {a.member.lastName}</span>
+                    <span className="block truncate font-medium text-ink-900">{a.member.firstName} {a.member.lastName}<BureauBadge post={a.member.bureauPost} /></span>
                     <span className="text-xs text-ink-500">{formatDateTime(a.submittedAt)}</span>
                   </span>
                   <ScoreBadge score={a.score} total={a.total} />

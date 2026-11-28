@@ -10,7 +10,7 @@ import { useMe, hasRole } from '@/hooks/use-me';
 import { RequireRole } from '@/components/auth/require-role';
 import { PageHeader } from '@/components/ui/page-header';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge, DueStatusBadge, MemberStatusBadge } from '@/components/ui/badge';
+import { Badge, BureauBadge, DueStatusBadge, MemberStatusBadge } from '@/components/ui/badge';
 import { Modal } from '@/components/ui/modal';
 import { Spinner } from '@/components/ui/spinner';
 import { EmptyState } from '@/components/ui/empty-state';
@@ -121,7 +121,7 @@ function MembresContent() {
               >
                 <Avatar firstName={m.firstName} lastName={m.lastName} avatarUrl={m.avatarUrl} size="lg" />
                 <div className="min-w-0 flex-1">
-                  <p className="truncate text-base font-semibold text-ink-900">{m.firstName} {m.lastName}</p>
+                  <p className="truncate text-base font-semibold text-ink-900">{m.firstName} {m.lastName}<BureauBadge post={m.bureauPost} /></p>
                   <p className="truncate text-sm text-ink-500">{m.phone}</p>
                   <MemberBadges member={m} isNew={isNew(m)} />
                 </div>
@@ -147,7 +147,7 @@ function MembresContent() {
                       <div className="flex items-center gap-3">
                         <Avatar firstName={m.firstName} lastName={m.lastName} avatarUrl={m.avatarUrl} />
                         <div className="min-w-0">
-                          <p className="font-semibold text-ink-900">{m.firstName} {m.lastName}</p>
+                          <p className="font-semibold text-ink-900">{m.firstName} {m.lastName}<BureauBadge post={m.bureauPost} /></p>
                           <p className="text-xs text-ink-500">{m.memberCode}</p>
                         </div>
                       </div>
@@ -467,6 +467,7 @@ function MemberDetailModal({ member, onClose, isAdmin }: { member: MemberSummary
 
       <div className="mt-4 flex flex-wrap gap-1.5">
         <MemberStatusBadge status={member.status} />
+        {member.bureauPost && <span className="inline-flex items-center rounded-full bg-mims-700 px-2.5 py-0.5 text-xs font-semibold text-white">Bureau · {member.bureauPost}</span>}
         {member.roles?.filter((r) => r.role.code !== 'MEMBRE').map((r) => <Badge key={r.role.code} variant="info">{ROLE_LABELS[r.role.code] ?? r.role.label}</Badge>)}
       </div>
 
@@ -561,8 +562,53 @@ function MemberDetailModal({ member, onClose, isAdmin }: { member: MemberSummary
         </div>
       )}
 
+      {hasRole(me, ['PRESIDENT_ADMIN']) && <BureauPostForm key={`bureau-${member.id}`} member={member} />}
+
       {hasRole(me, ['PRESIDENT_ADMIN']) && me?.id !== member.id && <DeleteMember key={`del-${member.id}`} member={member} onDeleted={onClose} />}
     </Modal>
+  );
+}
+
+const BUREAU_POSTS = ['Président', 'Vice-président', 'Secrétaire', 'Secrétaire adjoint', 'Trésorier', 'Trésorier adjoint', 'Chargé de communication', 'Responsable des activités', 'Conseiller'];
+
+/** Le Président indique qui fait partie du bureau et à quel poste (titre affiché, sans changer les droits). */
+function BureauPostForm({ member }: { member: MemberSummary }) {
+  const queryClient = useQueryClient();
+  const [post, setPost] = useState(member.bureauPost ?? '');
+  const save = useMutation({
+    mutationFn: (value: string | null) => api.patch<MemberSummary>(`/members/${member.id}/bureau`, { post: value }),
+    onSuccess: (m) => {
+      queryClient.invalidateQueries({ queryKey: ['members'] });
+      setPost(m.bureauPost ?? '');
+      toast.success(m.bureauPost ? `${member.firstName} est au bureau : ${m.bureauPost} ✅` : `${member.firstName} ne fait plus partie du bureau`);
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Le poste n'a pas pu être enregistré."),
+  });
+  const current = member.bureauPost ?? '';
+
+  return (
+    <div className="mt-6 border-t border-ink-300/30 pt-5">
+      <p className="label">Bureau</p>
+      <p className="mb-3 text-sm text-ink-500">Son poste s'affiche avec un badge bleu à côté de son nom. Les droits dans l'appli se règlent à part, dans Administration.</p>
+      <form
+        className="flex flex-wrap gap-2"
+        onSubmit={(e) => {
+          e.preventDefault();
+          save.mutate(post.trim() || null);
+        }}
+      >
+        <input className="input !w-auto flex-1" list="bureau-posts" value={post} onChange={(e) => setPost(e.target.value)} placeholder="Ex. : Vice-président" maxLength={60} />
+        <datalist id="bureau-posts">{BUREAU_POSTS.map((p) => <option key={p} value={p} />)}</datalist>
+        <button className="btn-primary !px-4 !py-2 text-xs" disabled={save.isPending || post.trim() === current}>
+          {save.isPending && <Spinner />} {current ? 'Changer le poste' : 'Ajouter au bureau'}
+        </button>
+        {current && (
+          <button type="button" className="btn-ghost !px-4 !py-2 text-xs" onClick={() => save.mutate(null)} disabled={save.isPending}>
+            Retirer du bureau
+          </button>
+        )}
+      </form>
+    </div>
   );
 }
 

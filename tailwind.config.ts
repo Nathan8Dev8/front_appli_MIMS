@@ -58,8 +58,20 @@ const config: Config = {
         canvas: 'radial-gradient(ellipse 80% 60% at 15% -10%, rgba(17,62,125,0.06), transparent 60%), radial-gradient(ellipse 60% 50% at 100% 0%, rgba(201,162,39,0.05), transparent 55%)',
       },
       keyframes: {
-        'fade-up': { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
-        'scale-in': { from: { opacity: '0', transform: 'scale(0.92)' }, to: { opacity: '1', transform: 'scale(1)' } },
+        // Fondu « à la Lovable » : l'élément sort d'un léger flou en montant à peine.
+        'fade-up': {
+          from: { opacity: '0', transform: 'translateY(10px)', filter: 'blur(6px)' },
+          to: { opacity: '1', transform: 'none', filter: 'none' },
+        },
+        'scale-in': {
+          from: { opacity: '0', transform: 'scale(0.96) translateY(6px)', filter: 'blur(8px)' },
+          to: { opacity: '1', transform: 'none', filter: 'none' },
+        },
+        page: {
+          from: { opacity: '0', transform: 'translateY(6px)', filter: 'blur(10px)' },
+          to: { opacity: '1', transform: 'none', filter: 'none' },
+        },
+        'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         shimmer: { '0%': { backgroundPosition: '-400px 0' }, '100%': { backgroundPosition: '400px 0' } },
         'loading-bar': {
           '0%': { transform: 'translateX(-100%)' },
@@ -68,8 +80,11 @@ const config: Config = {
         },
       },
       animation: {
-        'fade-up': 'fade-up 0.5s ease-out both',
-        'scale-in': 'scale-in 0.4s cubic-bezier(0.16, 1, 0.3, 1) both',
+        // Même courbe partout (départ vif, arrivée très douce) : c'est elle qui donne l'effet « propre ».
+        'fade-up': 'fade-up 0.7s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'scale-in': 'scale-in 0.5s cubic-bezier(0.22, 1, 0.36, 1) both',
+        page: 'page 0.6s cubic-bezier(0.22, 1, 0.36, 1) both',
+        'fade-in': 'fade-in 0.35s ease-out both',
         shimmer: 'shimmer 1.6s linear infinite',
         'loading-bar': 'loading-bar 1.3s ease-in-out infinite',
       },

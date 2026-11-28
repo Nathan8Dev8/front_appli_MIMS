@@ -7,6 +7,7 @@ export interface MemberSummary {
   email?: string | null;
   address?: string | null;
   avatarUrl?: string | null;
+  bureauPost?: string | null;
   birthDate?: string | null;
   status: string;
   joinedAt: string;
@@ -73,7 +74,7 @@ export interface EventParticipation {
   response: 'PRESENT' | 'ABSENT' | 'EN_ATTENTE';
   /** Présence réelle pointée après l'événement (null = pas encore pointé). */
   attended: boolean | null;
-  member?: Pick<MemberSummary, 'id' | 'firstName' | 'lastName' | 'avatarUrl' | 'status'>;
+  member?: Pick<MemberSummary, 'id' | 'firstName' | 'lastName' | 'avatarUrl' | 'status' | 'bureauPost'>;
 }
 
 export type EventKind = 'ASSISE' | 'ACTIVITE' | 'AUTRE';
@@ -179,7 +180,7 @@ export interface QuizResults {
   questions: QuizQuestion[];
   attempts: {
     id: string;
-    member: { id: string; firstName: string; lastName: string; avatarUrl?: string | null };
+    member: { id: string; firstName: string; lastName: string; avatarUrl?: string | null; bureauPost?: string | null };
     answers: Record<string, QuizAnswer>;
     results: Record<string, boolean>;
     score: number;
@@ -192,7 +193,7 @@ export interface QuizRewards {
   year: number;
   month: number;
   quizCount: number;
-  winners: { memberId: string; quizzes: number; score: number; total: number; member: { id: string; firstName: string; lastName: string; avatarUrl?: string | null } }[];
+  winners: { memberId: string; quizzes: number; score: number; total: number; member: { id: string; firstName: string; lastName: string; avatarUrl?: string | null; bureauPost?: string | null } }[];
 }
 
 export interface Announcement {
@@ -203,7 +204,7 @@ export interface Announcement {
   attachmentName?: string | null;
   attachmentMime?: string | null;
   publishedAt: string;
-  publishedBy: { id: string; firstName: string; lastName: string; avatarUrl?: string | null };
+  publishedBy: { id: string; firstName: string; lastName: string; avatarUrl?: string | null; bureauPost?: string | null };
 }
 
 export interface AppNotification {
@@ -347,6 +348,7 @@ export interface ComplaintPerson {
   firstName: string;
   lastName: string;
   avatarUrl?: string | null;
+  bureauPost?: string | null;
   roles: { role: { code: string } }[];
 }
 
@@ -385,5 +387,5 @@ export interface AppFeedback {
   status: FeedbackStatus;
   adminNote?: string | null;
   createdAt: string;
-  author?: { id: string; firstName: string; lastName: string; avatarUrl?: string | null };
+  author?: { id: string; firstName: string; lastName: string; avatarUrl?: string | null; bureauPost?: string | null };
 }

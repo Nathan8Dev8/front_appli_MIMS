@@ -20,7 +20,7 @@ import {
 export const QUIZ_MANAGERS: RoleCode[] = [RoleCode.SECRETAIRE, RoleCode.PRESIDENT_ADMIN, RoleCode.PASTEUR_ENCADREUR];
 
 const TIME_ZONE = 'Africa/Douala';
-const MEMBER_NAME = { select: { id: true, firstName: true, lastName: true, avatarUrl: true } };
+const MEMBER_NAME = { select: { id: true, firstName: true, lastName: true, avatarUrl: true, bureauPost: true } };
 
 const isClosed = (q: Pick<Quiz, 'status' | 'closesAt'>) => q.status === 'CLOTURE' || (!!q.closesAt && q.closesAt <= new Date());
 

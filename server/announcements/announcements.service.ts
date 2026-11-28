@@ -18,7 +18,7 @@ export class AnnouncementsService {
   list() {
     return this.prisma.announcement.findMany({
       orderBy: { publishedAt: 'desc' },
-      include: { publishedBy: { select: { id: true, firstName: true, lastName: true, avatarUrl: true } } },
+      include: { publishedBy: { select: { id: true, firstName: true, lastName: true, avatarUrl: true, bureauPost: true } } },
     });
   }
 

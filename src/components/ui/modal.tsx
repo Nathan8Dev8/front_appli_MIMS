@@ -38,7 +38,7 @@ export function Modal({
   return (
     // Sur mobile : panneau qui monte du bas (atteignable au pouce) ; sur grand écran : fenêtre centrée.
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 animate-fade-in bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={`relative max-h-[92dvh] w-full ${maxWidth} animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lift sm:animate-scale-in sm:rounded-2xl sm:p-7`}
       >

@@ -34,6 +34,7 @@ enum PreferredChannel {
 
 model Member {
   id               String           @id @default(uuid())
+  bureauPost       String?          @map("bureau_post") // poste au bureau (« Trésorière », « Vice-président »…) ; null = pas au bureau
   memberCode       String           @unique @map("member_code")
   firstName        String           @map("first_name")
   lastName         String           @map("last_name")

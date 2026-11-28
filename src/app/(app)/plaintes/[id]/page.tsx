@@ -7,7 +7,7 @@ import toast from 'react-hot-toast';
 import { api, ApiError, downloadFile } from '@/lib/api-client';
 import { useMe } from '@/hooks/use-me';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Badge, BureauBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Modal } from '@/components/ui/modal';
 import { FullPageSpinner, Spinner } from '@/components/ui/spinner';
@@ -63,7 +63,7 @@ export default function PlainteDetailPage() {
         <h1 className="font-display text-xl font-semibold text-ink-900 sm:text-2xl">{c.subject}</h1>
         <div className="mt-3 flex items-center gap-2 text-sm text-ink-500">
           <Avatar firstName={c.author.firstName} lastName={c.author.lastName} avatarUrl={c.author.avatarUrl} size="sm" />
-          {mine ? 'Toi' : `${c.author.firstName} ${c.author.lastName}`} · {formatDateTime(c.createdAt)}
+          {mine ? 'Toi' : `${c.author.firstName} ${c.author.lastName}`}<BureauBadge post={c.author.bureauPost} /> · {formatDateTime(c.createdAt)}
         </div>
         <p className="mt-4 whitespace-pre-line text-sm leading-relaxed text-ink-700">{c.description}</p>
         {c.attachmentName && (
@@ -102,7 +102,7 @@ export default function PlainteDetailPage() {
                 <li key={m.id} className={`flex ${own ? 'justify-end' : 'justify-start'}`}>
                   <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${own ? 'rounded-br-md bg-mims-700 text-white' : 'rounded-bl-md bg-white shadow-soft ring-1 ring-ink-300/40'}`}>
                     <p className={`text-xs font-semibold ${own ? 'text-mims-100' : 'text-ink-500'}`}>
-                      {own ? 'Toi' : `${m.author.firstName} ${m.author.lastName}`}
+                      {own ? 'Toi' : `${m.author.firstName} ${m.author.lastName}`}<BureauBadge post={m.author.bureauPost} />
                       {role && ` · ${ROLE_LABELS[role] ?? role}`}
                     </p>
                     {m.newStatus && (

@@ -73,6 +73,18 @@ export class MembersController {
     return this.members.createAccess(id, user.memberId);
   }
 
+  // Le bureau et le poste de chacun : visible par tous les membres (badge bleu, carte de l'accueil).
+  @Get('bureau')
+  bureau() {
+    return this.members.bureau();
+  }
+
+  @Patch(':id/bureau')
+  @Roles(RoleCode.PRESIDENT_ADMIN)
+  setBureauPost(@Param('id') id: string, @Body('post') post: string | null, @CurrentUser() user: AuthenticatedUser) {
+    return this.members.setBureauPost(id, post, user.memberId);
+  }
+
   // Suppression définitive (comptes de test, erreurs de saisie). Refusée dès qu'il y a de l'historique de caisse.
   @Delete(':id')
   @Roles(RoleCode.PRESIDENT_ADMIN)

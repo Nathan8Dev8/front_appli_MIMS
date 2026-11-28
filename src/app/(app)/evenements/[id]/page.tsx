@@ -9,7 +9,7 @@ import { isQueued } from '@/lib/offline-queue';
 import { api, ApiError } from '@/lib/api-client';
 import { useMe, hasRole } from '@/hooks/use-me';
 import { Avatar } from '@/components/ui/avatar';
-import { Badge } from '@/components/ui/badge';
+import { Badge, BureauBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { Modal } from '@/components/ui/modal';
 import { FullPageSpinner, Spinner } from '@/components/ui/spinner';
@@ -248,6 +248,7 @@ function RsvpLists({ event, meId }: { event: AppEvent; meId?: string }) {
               <Avatar firstName={p.member!.firstName} lastName={p.member!.lastName} avatarUrl={p.member!.avatarUrl} size="sm" />
               <span className="truncate">
                 {p.member!.firstName} {p.member!.lastName}
+                <BureauBadge post={p.member!.bureauPost} />
                 {p.member!.status === 'DEMISSIONNAIRE' && <span className="text-ink-500"> (n'est plus membre)</span>}
                 {p.memberId === meId && <span className="text-ink-500"> (toi)</span>}
               </span>

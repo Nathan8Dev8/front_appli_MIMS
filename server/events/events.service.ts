@@ -48,7 +48,7 @@ export class EventsService {
       where: { id },
       include: {
         participations: {
-          include: { member: { select: { id: true, firstName: true, lastName: true, avatarUrl: true, status: true } } },
+          include: { member: { select: { id: true, firstName: true, lastName: true, avatarUrl: true, status: true, bureauPost: true } } },
         },
         reportDocument: REPORT_DOCUMENT,
         series: SERIES,

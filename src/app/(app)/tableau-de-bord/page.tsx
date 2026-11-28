@@ -1,5 +1,6 @@
 'use client';
 
+import { BureauCard } from '@/components/members/bureau-card';
 import Link from 'next/link';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
@@ -156,6 +157,8 @@ export default function DashboardPage() {
           </ul>
         )}
       </div>
+
+      <BureauCard />
 
       {isStaff && (
         <div className="mt-10">

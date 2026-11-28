@@ -278,4 +278,22 @@ export class MembersService {
     });
     return { deleted: true };
   }
+
+  bureau() {
+    return this.prisma.member.findMany({
+      where: { bureauPost: { not: null }, status: { not: 'DEMISSIONNAIRE' } },
+      select: { id: true, firstName: true, lastName: true, avatarUrl: true, bureauPost: true },
+      orderBy: { firstName: 'asc' },
+    });
+  }
+
+  /** Poste au bureau (titre affiché) ; vide = ne fait plus partie du bureau. Les droits restent ceux des rôles. */
+  async setBureauPost(memberId: string, post: string | null | undefined, actorId: string) {
+    const value = typeof post === 'string' ? post.trim().replace(/\s+/g, ' ') : '';
+    if (value.length > 60) throw new BadRequestException('Le poste fait 60 caractères au plus.');
+    const before = await this.prisma.member.findUniqueOrThrow({ where: { id: memberId }, select: { bureauPost: true } });
+    const member = await this.prisma.member.update({ where: { id: memberId }, data: { bureauPost: value || null } });
+    await this.audit.log({ actorId, action: 'SET_BUREAU_POST', entityType: 'Member', entityId: memberId, before, after: { bureauPost: member.bureauPost } });
+    return member;
+  }
 }
