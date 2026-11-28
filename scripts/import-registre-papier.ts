@@ -5,10 +5,10 @@
  * - Les autres : fiche « sans compte » (pas d'identifiant), qui doit ensuite 500 F/mois comme tout le monde.
  */
 import { PrismaClient } from '@prisma/client';
-import { firstOfMonthUtc, lastOverdueMonth, secondSundayUtc } from '../server/payments/cotisation-allocation';
+import { MONTHLY_DUE_AMOUNT, addMonthsUtc, lastOverdueMonth, secondSundayUtc } from '../server/payments/cotisation-allocation';
 
 const NOTE = 'Reprise registre papier';
-const REPRISE_MONTH = new Date(Date.UTC(2026, 8, 1)); // septembre 2026 : le mois d'avant l'appli
+const LIST_MONTH = new Date(Date.UTC(2026, 10, 1)); // novembre 2026 : la liste papier est à jour au 25/11
 
 const REGISTRE: [string, number][] = [
   ['Nathan', 9500], ['Kevin', 14000], ['Sonia', 22500], ['Serge', 18000], ['D Alex', 15000],
@@ -67,18 +67,19 @@ async function main() {
       console.log(`= ${name} : rien à ajouter (l'appli compte déjà ${already._sum.balance} F)`);
       continue;
     }
-    await prisma.monthlyDue.create({
-      data: {
-        memberId,
-        dueMonth: firstOfMonthUtc(REPRISE_MONTH),
-        dueDate: secondSundayUtc(REPRISE_MONTH),
-        amountDue: amount,
-        balance: amount,
-        status: 'A_PAYER',
-        note: NOTE,
-      },
+    // Une échéance de 500 F par mois, pour que le nombre de mois corresponde au montant :
+    // elles finissent juste avant la 1re échéance de l'appli (ou au mois de la liste papier).
+    const first = await prisma.monthlyDue.findFirst({ where: { memberId, note: null }, orderBy: { dueMonth: 'asc' } });
+    const end = first ? addMonthsUtc(first.dueMonth, -1) : LIST_MONTH;
+    const months = Math.ceil(amount / MONTHLY_DUE_AMOUNT);
+    await prisma.monthlyDue.createMany({
+      data: Array.from({ length: months }, (_, i) => {
+        const dueMonth = addMonthsUtc(end, i - months + 1);
+        const due = i === 0 ? amount - (months - 1) * MONTHLY_DUE_AMOUNT : MONTHLY_DUE_AMOUNT; // reste éventuel sur le plus ancien
+        return { memberId, dueMonth, dueDate: secondSundayUtc(dueMonth), amountDue: due, balance: due, status: 'A_PAYER' as const, note: NOTE };
+      }),
     });
-    console.log(`+ ${name} : ${amount} F`);
+    console.log(`+ ${name} : ${amount} F sur ${months} mois`);
   }
   await prisma.$disconnect();
 }

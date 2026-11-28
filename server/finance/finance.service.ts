@@ -331,7 +331,7 @@ export class FinanceService {
           ? p.allocations
               .map((a) => a.due)
               .sort((x, y) => x.dueMonth.getTime() - y.dueMonth.getTime())
-              .map((d) => d.note ?? monthLabel(d.dueMonth))
+              .map((d) => (d.note ? `${monthLabel(d.dueMonth)} (registre papier)` : monthLabel(d.dueMonth)))
               .join(', ')
           : null;
       } else if (p.nature === 'INSCRIPTION') detail = "Frais d'inscription";

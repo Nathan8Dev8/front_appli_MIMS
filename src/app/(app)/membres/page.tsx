@@ -503,7 +503,7 @@ function MemberDetailModal({ member, onClose, isAdmin }: { member: MemberSummary
                 <ul className="mt-3 max-h-40 space-y-1.5 overflow-y-auto pr-1">
                   {dues.slice(0, 12).map((d) => (
                     <li key={d.id} className="flex items-center justify-between gap-2 text-xs">
-                      <span className={d.note ? 'text-ink-700' : 'capitalize text-ink-700'}>{d.note ? `${d.note} · ${formatFcfa(d.balance)}` : formatMonth(d.dueMonth)}</span>
+                      <span className="text-ink-700"><span className="capitalize">{formatMonth(d.dueMonth)}</span>{d.note && <span className="text-xs text-ink-500"> · registre papier</span>}</span>
                       <DueStatusBadge status={d.status} />
                     </li>
                   ))}
