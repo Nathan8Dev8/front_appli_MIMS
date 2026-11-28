@@ -2,6 +2,7 @@ import { S3Upload } from '../common/storage/s3-upload.interceptor';
 import {
   Body,
   Controller,
+  Delete,
   ForbiddenException,
   Get,
   Param,
@@ -70,6 +71,13 @@ export class MembersController {
   @Roles(RoleCode.SECRETAIRE, RoleCode.PRESIDENT_ADMIN)
   createAccess(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
     return this.members.createAccess(id, user.memberId);
+  }
+
+  // Suppression définitive (comptes de test, erreurs de saisie). Refusée dès qu'il y a de l'historique de caisse.
+  @Delete(':id')
+  @Roles(RoleCode.PRESIDENT_ADMIN)
+  remove(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
+    return this.members.remove(id, user.memberId);
   }
 
   @Patch(':id/status')

@@ -560,7 +560,55 @@ function MemberDetailModal({ member, onClose, isAdmin }: { member: MemberSummary
           </div>
         </div>
       )}
+
+      {hasRole(me, ['PRESIDENT_ADMIN']) && me?.id !== member.id && <DeleteMember key={`del-${member.id}`} member={member} onDeleted={onClose} />}
     </Modal>
+  );
+}
+
+/** Suppression définitive (Président) : il faut retaper le prénom, rien ne peut être récupéré ensuite. */
+function DeleteMember({ member, onDeleted }: { member: MemberSummary; onDeleted: () => void }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [typed, setTyped] = useState('');
+  const expected = member.firstName.trim();
+  const remove = useMutation({
+    mutationFn: () => api.del(`/members/${member.id}`),
+    onSuccess: () => {
+      queryClient.invalidateQueries();
+      toast.success(`${expected} a été supprimé définitivement`);
+      onDeleted();
+    },
+    onError: (err) => toast.error(err instanceof ApiError ? err.message : "Le membre n'a pas pu être supprimé.", { duration: 8000 }),
+  });
+
+  return (
+    <div className="mt-6 rounded-2xl bg-rose-50/70 p-4 ring-1 ring-rose-200">
+      <p className="label !text-rose-800">Supprimer définitivement</p>
+      {!open ? (
+        <>
+          <p className="mb-3 text-sm text-ink-700">Pour un compte de test ou créé par erreur. Pour quelqu'un qui quitte le groupe, choisis plutôt « N'est plus membre » : son historique reste.</p>
+          <button className="btn-secondary !px-4 !py-2 text-xs !text-rose-700" onClick={() => setOpen(true)}>Supprimer ce membre…</button>
+        </>
+      ) : (
+        <div className="space-y-3">
+          <p className="text-sm text-rose-900">
+            Son compte, ses cotisations, ses votes et ses réponses seront <b>effacés pour toujours</b>. Tape <b>{expected}</b> pour confirmer.
+          </p>
+          <input className="input" value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={expected} autoComplete="off" />
+          <div className="flex flex-wrap gap-2">
+            <button
+              className="btn-primary !bg-rose-600 !px-4 !py-2 text-xs hover:!bg-rose-700"
+              onClick={() => remove.mutate()}
+              disabled={typed.trim().toLowerCase() !== expected.toLowerCase() || remove.isPending}
+            >
+              {remove.isPending && <Spinner />} Supprimer définitivement
+            </button>
+            <button className="btn-ghost !px-4 !py-2 text-xs" onClick={() => { setOpen(false); setTyped(''); }}>Annuler</button>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }
 

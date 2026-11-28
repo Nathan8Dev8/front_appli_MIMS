@@ -238,4 +238,44 @@ export class MembersService {
     });
     return member;
   }
+
+  /**
+   * Supprime définitivement un membre et tout ce qui n'appartient qu'à lui (compte,
+   * échéances, votes, réponses, notifications…). Refusé s'il a de l'historique que
+   * d'autres utilisent : l'argent de la caisse ou ce qu'il a publié. Dans ce cas,
+   * « N'est plus membre » garde l'historique intact.
+   */
+  async remove(memberId: string, actorId: string) {
+    if (memberId === actorId) throw new BadRequestException('Tu ne peux pas supprimer ton propre compte.');
+    const member = await this.prisma.member.findUniqueOrThrow({ where: { id: memberId } });
+    const [payments, expenses, announcements, events, series, collectes] = await Promise.all([
+      this.prisma.payment.count({ where: { OR: [{ memberId }, { enteredById: memberId }] } }),
+      this.prisma.expense.count({ where: { enteredById: memberId } }),
+      this.prisma.announcement.count({ where: { publishedById: memberId } }),
+      this.prisma.event.count({ where: { createdById: memberId } }),
+      this.prisma.eventSeries.count({ where: { createdById: memberId } }),
+      this.prisma.collecte.count({ where: { createdById: memberId } }),
+    ]);
+    const blocking = [
+      payments && `${payments} paiement(s) en caisse`,
+      expenses && `${expenses} sortie(s) de caisse saisie(s)`,
+      announcements && `${announcements} annonce(s)`,
+      events + series && `${events + series} événement(s) créé(s)`,
+      collectes && `${collectes} collecte(s)`,
+    ].filter(Boolean);
+    if (blocking.length) {
+      throw new BadRequestException(
+        `Impossible de supprimer ${member.firstName} : il y a ${blocking.join(', ')}. Choisis plutôt « N'est plus membre », l'historique reste juste.`,
+      );
+    }
+    await this.prisma.member.delete({ where: { id: memberId } }); // le reste part en cascade
+    await this.audit.log({
+      actorId,
+      action: 'DELETE_MEMBER',
+      entityType: 'Member',
+      entityId: memberId,
+      before: { name: `${member.firstName} ${member.lastName}`.trim(), memberCode: member.memberCode },
+    });
+    return { deleted: true };
+  }
 }
