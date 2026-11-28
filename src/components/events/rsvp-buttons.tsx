@@ -5,8 +5,10 @@ import toast from 'react-hot-toast';
 import { api, ApiError } from '@/lib/api-client';
 import { isQueued } from '@/lib/offline-queue';
 import { CheckIcon, XIcon } from '@/components/ui/icons';
+import { formatDate } from '@/lib/format';
 
-export function RsvpButtons({ eventId, mine, title }: { eventId: string; mine?: string; title?: string }) {
+/** `repeatDate` : date de cette occurrence d'un événement répété (la réponse ne vaut que pour elle). */
+export function RsvpButtons({ eventId, mine, title, repeatDate }: { eventId: string; mine?: string; title?: string; repeatDate?: string }) {
   const queryClient = useQueryClient();
   const respond = useMutation({
     mutationFn: (response: 'PRESENT' | 'ABSENT') =>
@@ -20,6 +22,7 @@ export function RsvpButtons({ eventId, mine, title }: { eventId: string; mine?: 
   });
 
   return (
+    <div>
     <div className="grid grid-cols-2 gap-2">
       <button
         onClick={() => respond.mutate('PRESENT')}
@@ -37,6 +40,12 @@ export function RsvpButtons({ eventId, mine, title }: { eventId: string; mine?: 
       >
         <XIcon width={16} height={16} /> Pas dispo
       </button>
+      </div>
+      {repeatDate && (
+        <p className="mt-2 text-xs text-ink-500">
+          🔁 Ta réponse vaut seulement pour le {formatDate(repeatDate, { weekday: 'long', day: 'numeric', month: 'long' })}. Tu répondras à part pour les mois suivants.
+        </p>
+      )}
     </div>
   );
 }

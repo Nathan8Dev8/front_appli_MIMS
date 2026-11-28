@@ -91,7 +91,7 @@ export default function EventDetailPage() {
 
           {!past && !cancelled && (
             <div>
-              <RsvpButtons eventId={event.id} mine={stats.mine} title={event.title} />
+              <RsvpButtons eventId={event.id} mine={stats.mine} title={event.title} repeatDate={event.series ? event.startsAt : undefined} />
               <p className="mt-2 text-xs text-ink-500">
                 {stats.coming} seront là · {stats.notComing} pas dispo
               </p>
