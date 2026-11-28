@@ -39,13 +39,12 @@ export function Modal({
   // Rendue directement dans <body> : une animation de la page (transform, filtre) ne
   // peut plus servir de cadre à la fenêtre et la décaler vers le bas de la liste.
   return createPortal(
-    // Sur mobile : panneau qui monte du bas (atteignable au pouce) ; sur grand écran : fenêtre centrée.
-    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
+    // Fenêtre centrée sur tous les écrans, avec une marge sur les côtés en mobile.
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
-        className={`relative max-h-[92dvh] w-full ${maxWidth} animate-fade-up overflow-y-auto overscroll-contain rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-lift sm:animate-scale-in sm:rounded-2xl sm:p-7`}
+        className={`relative max-h-[calc(100dvh-2rem)] w-full ${maxWidth} animate-scale-in overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-lift sm:p-7`}
       >
-        <div className="mx-auto -mt-2 mb-4 h-1.5 w-10 rounded-full bg-ink-300/60 sm:hidden" />
         <button
           onClick={onClose}
           className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full text-ink-500 hover:bg-mist-200"
