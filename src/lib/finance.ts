@@ -77,3 +77,30 @@ export function nextCotisationSunday(now = new Date()) {
   const thisMonth = secondSunday(now.getFullYear(), now.getMonth());
   return thisMonth >= today ? thisMonth : secondSunday(now.getFullYear(), now.getMonth() + 1);
 }
+
+/** 2e dimanche du mois (UTC), jour où se paie la cotisation : même règle que le serveur. */
+export function secondSundayUtc(year: number, month: number) {
+  const first = new Date(Date.UTC(year, month, 1));
+  return new Date(Date.UTC(year, month, 1 + ((7 - first.getUTCDay()) % 7) + 7));
+}
+
+/**
+ * Prochaine cotisation à verser : le premier mois dont le 2e dimanche n'est pas
+ * encore passé et qui n'est pas déjà payé d'avance. Les mois passés impayés sont
+ * des dettes, comptées à part.
+ */
+export function nextContribution(dues: { dueMonth: string; balance: number }[], now = new Date()) {
+  const byMonth = new Map(dues.map((d) => [d.dueMonth.slice(0, 7), d]));
+  for (let i = 0; i < 36; i += 1) {
+    const year = now.getUTCFullYear();
+    const month = now.getUTCMonth() + i;
+    const date = secondSundayUtc(year, month);
+    if (now.getTime() >= date.getTime() + 24 * 3600 * 1000) continue; // déjà en retard : c'est une dette
+    const key = `${date.getUTCFullYear()}-${String(date.getUTCMonth() + 1).padStart(2, '0')}`;
+    const due = byMonth.get(key);
+    if (due && due.balance <= 0) continue; // payé d'avance
+    const days = Math.max(0, Math.ceil((date.getTime() - now.getTime()) / (24 * 3600 * 1000)));
+    return { date, amount: due ? due.balance : MONTHLY_DUE, days };
+  }
+  return null;
+}

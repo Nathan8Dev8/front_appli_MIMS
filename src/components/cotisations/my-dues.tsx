@@ -8,17 +8,24 @@ import { DueStatusBadge, PaymentStatusBadge } from '@/components/ui/badge';
 import { EmptyState } from '@/components/ui/empty-state';
 import { formatDate, formatFcfa, formatMonth } from '@/lib/format';
 import { ChevronRightIcon, DownloadIcon, WalletIcon } from '@/components/ui/icons';
+import { nextContribution, secondSundayUtc } from '@/lib/finance';
 import type { MonthlyDue, Payment } from '@/lib/types';
 
 export function MyDues() {
   const { data: dues } = useQuery({ queryKey: ['dues', 'me'], queryFn: () => api.get<MonthlyDue[]>('/dues/me') });
   const { data: payments } = useQuery({ queryKey: ['payments', 'me'], queryFn: () => api.get<Payment[]>('/payments/me') });
 
-  // Une avance partiellement payée sur un mois à venir n'est pas encore une dette.
-  // Les mois d'échéance sont enregistrés en UTC (1er du mois) : on compare dans le même repère.
+  // Dette = mois dont le 2e dimanche est passé, comme côté trésorerie ; le mois à venir
+  // est affiché à part (« Prochaine cotisation »). Mois enregistrés en UTC (1er du mois).
   const now = new Date();
-  const endOfCurrentMonth = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1));
-  const totalBalance = (dues ?? []).filter((d) => new Date(d.dueMonth) < endOfCurrentMonth).reduce((s, d) => s + d.balance, 0);
+  const totalBalance = (dues ?? [])
+    .filter((d) => {
+      const m = new Date(d.dueMonth);
+      return now.getTime() >= secondSundayUtc(m.getUTCFullYear(), m.getUTCMonth()).getTime() + 24 * 3600 * 1000;
+    })
+    .reduce((s, d) => s + d.balance, 0);
+
+  const next = dues ? nextContribution(dues) : null;
 
   const pending = (dues ?? []).filter((d) => d.status === 'A_PAYER' || d.status === 'PARTIEL').length;
 
@@ -52,6 +59,24 @@ export function MyDues() {
         </p>
       </div>
 
+      {next && (
+        <div className="card animate-fade-up flex items-center gap-4 p-5 sm:p-6">
+          <div className="flex h-12 w-12 shrink-0 flex-col items-center justify-center rounded-2xl bg-mims-50 text-mims-700">
+            <span className="font-display text-lg font-semibold leading-none">{next.days}</span>
+            <span className="text-[10px] font-semibold uppercase">{next.days > 1 ? 'jours' : 'jour'}</span>
+          </div>
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-wide text-ink-500">Prochaine cotisation</p>
+            <p className="font-semibold text-ink-900">
+              {formatFcfa(next.amount)} le dimanche {formatDate(next.date, { day: 'numeric', month: 'long', timeZone: 'UTC' })}
+            </p>
+            <p className="text-sm text-ink-500">
+              {next.days === 0 ? "C'est aujourd'hui, à la rencontre 🙌" : next.days === 1 ? "C'est demain, à la rencontre." : `Dans ${next.days} jours, à la rencontre du 2e dimanche.`}
+            </p>
+          </div>
+        </div>
+      )}
+
       {/* Replié sur mobile (on le déroule quand on veut le détail), ouvert d'office sur grand écran. */}
       <details ref={duesRef} className="card animate-fade-up group overflow-hidden">
         <summary className="flex cursor-pointer list-none items-center gap-4 p-5 transition-colors hover:bg-mist-200/50 sm:p-6 [&::-webkit-details-marker]:hidden">
@@ -77,7 +102,7 @@ export function MyDues() {
                 {dues.map((due) => (
                   <li key={due.id} className="rounded-2xl bg-mist-200/60 p-4">
                     <div className="flex items-center justify-between gap-3">
-                      <p className="font-semibold capitalize text-ink-900">{formatMonth(due.dueMonth)}</p>
+                      <p className="font-semibold capitalize text-ink-900">{formatMonth(due.dueMonth)}{due.note && <span className="text-xs font-normal normal-case text-ink-500"> · registre papier</span>}</p>
                       <DueStatusBadge status={due.status} />
                     </div>
                     <dl className="mt-3 grid grid-cols-3 gap-2 text-center">
@@ -112,7 +137,7 @@ export function MyDues() {
                   <tbody className="divide-y divide-ink-300/30">
                     {dues.map((due) => (
                       <tr key={due.id}>
-                        <td className="py-3 font-medium capitalize text-ink-900">{formatMonth(due.dueMonth)}</td>
+                        <td className="py-3 font-medium capitalize text-ink-900">{formatMonth(due.dueMonth)}{due.note && <span className="text-xs font-normal normal-case text-ink-500"> · registre papier</span>}</td>
                         <td className="py-3 text-ink-700">{formatFcfa(due.amountDue)}</td>
                         <td className="py-3 text-ink-700">{formatFcfa(due.amountPaid)}</td>
                         <td className="py-3 font-semibold text-ink-900">{formatFcfa(due.balance)}</td>
