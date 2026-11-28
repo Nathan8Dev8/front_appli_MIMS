@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { XIcon } from './icons';
 
 export function Modal({
@@ -33,9 +34,11 @@ export function Modal({
     };
   }, [open, onClose]);
 
-  if (!open) return null;
+  if (!open || typeof document === 'undefined') return null;
 
-  return (
+  // Rendue directement dans <body> : une animation de la page (transform, filtre) ne
+  // peut plus servir de cadre à la fenêtre et la décaler vers le bas de la liste.
+  return createPortal(
     // Sur mobile : panneau qui monte du bas (atteignable au pouce) ; sur grand écran : fenêtre centrée.
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 animate-fade-in bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
@@ -54,6 +57,7 @@ export function Modal({
         {description && <p className="mt-1.5 text-sm text-ink-500">{description}</p>}
         <div className="mt-5">{children}</div>
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }
