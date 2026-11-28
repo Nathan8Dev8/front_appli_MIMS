@@ -41,7 +41,7 @@ export function Modal({
   return createPortal(
     // Fenêtre centrée sur tous les écrans, avec une marge sur les côtés en mobile.
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 animate-fade-in bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-ink-900/50 backdrop-blur-sm" onClick={onClose} />
       <div
         className={`relative max-h-[calc(100dvh-2rem)] w-full ${maxWidth} animate-scale-in overflow-y-auto overscroll-contain rounded-2xl bg-white p-6 shadow-lift sm:p-7`}
       >

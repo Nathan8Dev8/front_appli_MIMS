@@ -109,18 +109,3 @@
 html.gros-texte {
   font-size: 118%;
 }
-
-/* Les cartes d'une même grille ou liste arrivent l'une après l'autre (effet cascade). */
-:is(.grid, .space-y-3, .space-y-4, .space-y-6, ul) > .animate-fade-up:nth-child(2) { animation-delay: 60ms; }
-:is(.grid, .space-y-3, .space-y-4, .space-y-6, ul) > .animate-fade-up:nth-child(3) { animation-delay: 120ms; }
-:is(.grid, .space-y-3, .space-y-4, .space-y-6, ul) > .animate-fade-up:nth-child(4) { animation-delay: 180ms; }
-:is(.grid, .space-y-3, .space-y-4, .space-y-6, ul) > .animate-fade-up:nth-child(n + 5) { animation-delay: 240ms; }
-
-/* Mouvement réduit demandé par le téléphone : simple fondu, sans flou ni déplacement. */
-@media (prefers-reduced-motion: reduce) {
-  .animate-fade-up, .animate-scale-in, .animate-page {
-    animation-name: fade-in !important;
-    animation-duration: 0.2s !important;
-    animation-delay: 0s !important;
-  }
-}
