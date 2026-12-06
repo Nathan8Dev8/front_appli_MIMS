@@ -74,8 +74,14 @@ export class MembersService {
 
   async create(dto: CreateMemberDto, actorId?: string) {
     const year = new Date().getFullYear();
-    const count = await this.prisma.member.count();
-    const memberCode = `JM-${year}-${String(count + 1).padStart(4, '0')}`;
+    // Plus grand numéro de l'année + 1 (pas un count : des membres ont pu être supprimés).
+    const last = await this.prisma.member.findFirst({
+      where: { memberCode: { startsWith: `JM-${year}-` } },
+      orderBy: { memberCode: 'desc' },
+      select: { memberCode: true },
+    });
+    const next = (last ? Number(last.memberCode.slice(-4)) : 0) + 1;
+    const memberCode = `JM-${year}-${String(next).padStart(4, '0')}`;
     const withAccount = dto.withAccount !== false;
     const access = withAccount ? await this.newAccount(dto.firstName, dto.lastName) : null;
 
