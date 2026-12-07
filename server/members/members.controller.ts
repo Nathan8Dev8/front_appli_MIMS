@@ -69,8 +69,8 @@ export class MembersController {
   // Membre suivi sans compte qui s'inscrit : on lui crée son accès sur sa fiche existante.
   @Post(':id/account')
   @Roles(RoleCode.SECRETAIRE, RoleCode.PRESIDENT_ADMIN)
-  createAccess(@Param('id') id: string, @CurrentUser() user: AuthenticatedUser) {
-    return this.members.createAccess(id, user.memberId);
+  createAccess(@Param('id') id: string, @Body() body: { inscriptionDejaPayee?: boolean }, @CurrentUser() user: AuthenticatedUser) {
+    return this.members.createAccess(id, user.memberId, body?.inscriptionDejaPayee === true);
   }
 
   // Le bureau et le poste de chacun : visible par tous les membres (badge bleu, carte de l'accueil).

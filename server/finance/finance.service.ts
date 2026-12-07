@@ -142,6 +142,7 @@ export class FinanceService {
           phone: true,
           avatarUrl: true,
           status: true,
+          inscriptionAvantAppli: true,
         },
         orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
       }),
@@ -194,7 +195,7 @@ export class FinanceService {
         advanceCredit,
         advanceMonths,
         lastPaymentAt: lastPaymentByMember.get(member.id) ?? null,
-        inscriptionPaid: registered.has(member.id),
+        inscriptionPaid: registered.has(member.id) || member.inscriptionAvantAppli,
         situation: totalDebt > 0 ? ('EN_DETTE' as const) : ('A_JOUR' as const),
       };
     });

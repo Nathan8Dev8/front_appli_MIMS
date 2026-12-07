@@ -56,7 +56,14 @@ export class MembersService {
         payments: { where: { nature: 'INSCRIPTION', status: 'VALIDE', amount: { gt: 0 } }, select: { amount: true }, take: 1 },
       },
       orderBy: [{ lastName: 'asc' }, { firstName: 'asc' }],
-    }).then((members) => members.map(({ payments, account, ...m }) => ({ ...m, hasAccount: !!account, inscriptionPaid: payments[0]?.amount ?? null })));
+    }).then((members) =>
+      members.map(({ payments, account, ...m }) => ({
+        ...m,
+        hasAccount: !!account,
+        // 0 = payée avant l'appli (registre papier), hors caisse.
+        inscriptionPaid: payments[0]?.amount ?? (m.inscriptionAvantAppli ? 0 : null),
+      })),
+    );
   }
 
   /** Identifiant unique + mot de passe provisoire, à changer à la première connexion. */
@@ -143,13 +150,14 @@ export class MembersService {
   }
 
   /** Membre enregistré sans compte qui s'inscrit enfin : il garde sa fiche et tout son historique. */
-  async createAccess(memberId: string, actorId: string) {
+  async createAccess(memberId: string, actorId: string, inscriptionDejaPayee?: boolean) {
     const member = await this.prisma.member.findUniqueOrThrow({ where: { id: memberId }, include: { account: true } });
     if (member.account) throw new BadRequestException('Ce membre a déjà un compte. Utilise « Réinitialiser le mot de passe ».');
     const { username, temporaryPassword, passwordHash } = await this.newAccount(member.firstName, member.lastName);
     const account = await this.prisma.userAccount.create({
       data: { memberId, username, passwordHash, mustChangePassword: true },
     });
+    if (inscriptionDejaPayee) await this.prisma.member.update({ where: { id: memberId }, data: { inscriptionAvantAppli: true } });
     await this.onboarding.start(memberId);
     await this.audit.log({ actorId, action: 'CREATE_ACCESS', entityType: 'UserAccount', entityId: account.id });
     return { username, temporaryPassword };

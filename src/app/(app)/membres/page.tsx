@@ -154,7 +154,7 @@ function MembresContent() {
                     </td>
                     <td className="px-5 py-3 text-ink-700">{m.phone}</td>
                     <td className="px-5 py-3">
-                      {m.inscriptionPaid != null ? <Badge variant="success">Payée · {formatFcfa(m.inscriptionPaid)}</Badge> : <Badge variant="warning">Pas encore payée</Badge>}
+                      {m.inscriptionPaid != null ? <Badge variant="success">{m.inscriptionPaid ? `Payée · ${formatFcfa(m.inscriptionPaid)}` : 'Payée (registre papier)'}</Badge> : <Badge variant="warning">Pas encore payée</Badge>}
                     </td>
                     <td className="px-5 py-3">
                       <MemberBadges member={m} isNew={isNew(m)} hideInscription />
@@ -661,8 +661,13 @@ function DeleteMember({ member, onDeleted }: { member: MemberSummary; onDeleted:
 /** Membre suivi sans compte qui s'inscrit enfin : on lui crée son accès, il garde tout son historique. */
 function CreateAccess({ member }: { member: MemberSummary }) {
   const queryClient = useQueryClient();
+  const alreadyPaid = member.inscriptionPaid != null;
+  const [paid, setPaid] = useState<boolean | null>(alreadyPaid ? true : null);
   const create = useMutation({
-    mutationFn: () => api.post<{ username: string; temporaryPassword: string }>(`/members/${member.id}/account`),
+    mutationFn: () =>
+      api.post<{ username: string; temporaryPassword: string }>(`/members/${member.id}/account`, {
+        inscriptionDejaPayee: !alreadyPaid && paid === true,
+      }),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['members'] });
       toast.success('Accès créé ✅');
@@ -685,7 +690,31 @@ function CreateAccess({ member }: { member: MemberSummary }) {
       ) : (
         <>
           <p className="mb-3 text-sm text-ink-700">Pas encore inscrit. Crée-lui son accès quand il veut utiliser l'appli : il retrouvera ses cotisations et son historique.</p>
-          <button className="btn-secondary !px-4 !py-2 text-xs" onClick={() => create.mutate()} disabled={create.isPending}>
+          {!alreadyPaid && (
+            <fieldset className="mb-3">
+              <legend className="mb-2 text-sm font-semibold text-ink-900">A-t-il déjà payé l'inscription ?</legend>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { value: true, label: '✅ Oui, déjà payé' },
+                  { value: false, label: '⏳ Pas encore' },
+                ].map((o) => (
+                  <button
+                    key={String(o.value)}
+                    type="button"
+                    aria-pressed={paid === o.value}
+                    onClick={() => setPaid(o.value)}
+                    className={`rounded-xl px-3 py-2 text-sm font-semibold ring-1 ring-inset transition ${
+                      paid === o.value ? 'bg-mims-700 text-white ring-mims-700' : 'bg-white text-ink-700 ring-ink-300/60 hover:bg-mims-50'
+                    }`}
+                  >
+                    {o.label}
+                  </button>
+                ))}
+              </div>
+              {paid && <p className="mt-1.5 text-xs text-ink-500">Marqué payé, sans rien ajouter en caisse (déjà compté dans le registre papier).</p>}
+            </fieldset>
+          )}
+          <button className="btn-secondary !px-4 !py-2 text-xs" onClick={() => create.mutate()} disabled={create.isPending || paid === null}>
             {create.isPending && <Spinner />} Créer son accès
           </button>
         </>
@@ -771,7 +800,7 @@ function InscriptionBlock({ member, canCollect }: { member: MemberSummary; canCo
     <div className="mt-5 rounded-2xl bg-mist-200/70 p-4">
       <p className="label !mb-1">Inscription</p>
       {paid != null ? (
-        <p className="text-sm font-semibold text-emerald-700">✅ Payée ({formatFcfa(paid)})</p>
+        <p className="text-sm font-semibold text-emerald-700">✅ Payée ({paid ? formatFcfa(paid) : 'avant l\'appli, registre papier'})</p>
       ) : !open ? (
         <div className="flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm font-semibold text-amber-700">⏳ Pas encore payée</p>

@@ -46,7 +46,8 @@ export class PaymentsService {
       const existing = await this.prisma.payment.findFirst({
         where: { memberId: dto.memberId, nature: 'INSCRIPTION', amount: { gt: 0 }, status: { in: ['EN_ATTENTE', 'VALIDE'] } },
       });
-      if (existing) throw new BadRequestException("Les frais d'inscription de ce membre sont déjà enregistrés.");
+      const avantAppli = await this.prisma.member.findUnique({ where: { id: dto.memberId }, select: { inscriptionAvantAppli: true } });
+      if (existing || avantAppli?.inscriptionAvantAppli) throw new BadRequestException("Les frais d'inscription de ce membre sont déjà enregistrés.");
     }
 
     // Refuse d'emblée un montant impossible à répartir, avant de créer quoi que ce soit.
